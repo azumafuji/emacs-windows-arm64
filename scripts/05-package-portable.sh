@@ -59,7 +59,7 @@ NOTES
   - 64-bit ARM Windows only; it will not run on x86-64.
   - Native Lisp compilation is unavailable: libgccjit does not exist for the
     clangarm64 toolchain, so Lisp is byte-compiled only.
-  - TIFF images use the Windows GDI+ backend; XPM images are unavailable.
+  - TIFF images use the Windows GDI+ backend.
 
 LICENCE
   GNU Emacs is free software under the GNU General Public License version 3 or
@@ -77,19 +77,25 @@ version 3 or later.
 Upstream source: https://ftp.gnu.org/gnu/emacs/emacs-$EMACS_VERSION.tar.xz
                  $EMACS_GIT (tag $EMACS_TAG)
 
-This build applies four unmodified patches published by the MSYS2 project,
-which add Windows-on-ARM (aarch64-w64-mingw32) support:
+This build applies four unmodified patches plus an ARM64 manifest published by
+the MSYS2 project, which add Windows-on-ARM (aarch64-w64-mingw32) support and
+fix non-ASCII file opens with FORTIFY:
   001-clang-fixes.patch, 002-aarch64-fixes.patch,
-  003-libtree-sitter-0.27.patch, emacs-ARM64.manifest
+  003-libtree-sitter-0.27.patch, 004-fix-open-fortify.patch,
+  emacs-ARM64.manifest
 from https://github.com/msys2/MINGW-packages/tree/master/mingw-w64-emacs
+(004-fix-open-fortify.patch is upstream Emacs commit
+54232949dc8f231d3aa70341bdf51f7bcfbce927, tracked by MSYS2's mingw-w64-emacs
+package).
 
 Build configuration:
   $(common_configure_args | tr '\n' ' ')
   CFLAGS="$(variant_cflags "$VARIANT")"
+  CPPFLAGS="$(variant_cppflags "$VARIANT")"
   LDFLAGS="$(variant_ldflags)"
 
 The complete corresponding source is the Emacs $EMACS_VERSION release above with
-those four MSYS2 files applied. The scripts that produce this build, including
+those five MSYS2 files applied. The scripts that produce this build, including
 the exact patches and their checksums, are in the repository that built it.
 EOF
 

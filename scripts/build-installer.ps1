@@ -19,7 +19,13 @@ $ErrorActionPreference = 'Stop'
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $Root) { $Root = Split-Path -Parent $scriptDir }
 
-$VERSION = '31.1'
+$VERSION = $env:EMACS_VERSION
+if (-not $VERSION) {
+  $configPath = Join-Path $scriptDir 'config.sh'
+  $verLine = Get-Content $configPath | Where-Object { $_ -match 'EMACS_VERSION:=' } | Select-Object -First 1
+  if (-not $verLine) { throw "could not find EMACS_VERSION in $configPath" }
+  $VERSION = ($verLine -split ':=', 2)[1].TrimEnd('}"').Trim()
+}
 $meta = @{
   portable = @{
     AppName  = 'GNU Emacs (portable ARM64)'

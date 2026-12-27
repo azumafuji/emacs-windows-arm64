@@ -47,12 +47,13 @@ jobs:
             mingw-w64-clang-aarch64-freetype
             mingw-w64-clang-aarch64-librsvg
             mingw-w64-clang-aarch64-libwebp
-            mingw-w64-clang-aarch64-sqlite3
+            mingw-w64-clang-aarch64-sqlite
             mingw-w64-clang-aarch64-lcms2
             mingw-w64-clang-aarch64-giflib
             mingw-w64-clang-aarch64-libjpeg-turbo
             mingw-w64-clang-aarch64-libpng
             mingw-w64-clang-aarch64-libtiff
+            mingw-w64-clang-aarch64-xpm-nox
             mingw-w64-clang-aarch64-git
             patch
             autoconf
@@ -90,6 +91,7 @@ jobs:
       # The release is named after the tag, so a tag disagreeing with the source
       # version would publish a correct binary under a misleading name.
       - name: Check the tag agrees with the source version
+        id: version
         shell: pwsh
         run: |
           $line = Get-Content scripts/config.sh | Where-Object { $_ -match 'EMACS_VERSION:=' } | Select-Object -First 1
@@ -99,6 +101,7 @@ jobs:
           if (-not $tag.StartsWith("v$version-")) {
             throw "tag '$tag' does not agree with EMACS_VERSION '$version' in scripts/config.sh (expected a name starting with 'v$version-')"
           }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           Write-Host "tag $tag agrees with EMACS_VERSION $version"
 
       - name: Find the verified build for this commit
@@ -142,15 +145,15 @@ jobs:
           fail_on_unmatched_files: true
           generate_release_notes: true
           body: |
-            GNU Emacs **31.1** for **Windows on ARM64** (aarch64), built from the official
-            emacs-31.1 release with the four MSYS2 ARM64 patches applied.
+            GNU Emacs **${{ steps.version.outputs.version }}** for **Windows on ARM64** (aarch64), built from the official
+            emacs-${{ steps.version.outputs.version }} release with the MSYS2 ARM64 patches applied.
 
             | File | Use |
             | --- | --- |
-            | `emacs-31.1-aarch64-portable.zip` | **Recommended.** Extract anywhere, run `bin\runemacs.exe`. Runs on any Windows on ARM64 PC. |
-            | `emacs-31.1-aarch64-setup.exe` | Installer for the same build: Start Menu entries, optional PATH entry, uninstaller. |
-            | `emacs-31.1-aarch64-native-portable.zip` | Built with `-mcpu=native` on the build machine's CPU. **Not portable** - it may not start on other ARM64 machines. |
-            | `emacs-31.1-aarch64-native-setup.exe` | Installer for the native build. |
+            | `emacs-${{ steps.version.outputs.version }}-aarch64-portable.zip` | **Recommended.** Extract anywhere, run `bin\runemacs.exe`. Runs on any Windows on ARM64 PC. |
+            | `emacs-${{ steps.version.outputs.version }}-aarch64-setup.exe` | Installer for the same build: Start Menu entries, optional PATH entry, uninstaller. |
+            | `emacs-${{ steps.version.outputs.version }}-aarch64-native-portable.zip` | Built with `-mcpu=native` on the build machine's CPU. **Not portable** - it may not start on other ARM64 machines. |
+            | `emacs-${{ steps.version.outputs.version }}-aarch64-native-setup.exe` | Installer for the native build. |
             | `BUILD-INFO.txt`, `PACKAGES.txt` | Toolchain, date and the exact MSYS2 package versions used. |
 
             Requires 64-bit ARM Windows; it will not run on x86-64. There is no native Lisp

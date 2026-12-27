@@ -70,8 +70,9 @@ fi
 i=0
 while [ "$i" -lt "${#QUEUE[@]}" ]; do
   d="${QUEUE[$i]}"; i=$((i + 1))
-  [ -n "${SEEN[$d]:-}" ] && continue
-  SEEN[$d]=1
+  key="${d,,}"
+  [ -n "${SEEN[$key]:-}" ] && continue
+  SEEN[$key]=1
   if [ ! -f "$TOOLBIN/$d" ]; then
     is_system_dll "$d" || MISSING="$MISSING $d"
     continue

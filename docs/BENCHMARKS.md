@@ -165,7 +165,7 @@ bash bench/run-benchmarks.sh 7
 Single workload, single build, one run:
 
 ```
-EMACSLOADPATH=D:/emacs/lisp \
+EMACSLOADPATH=work/emacs/lisp \
   work/build-portable/src/emacs.exe -Q --batch \
   -l bench/workloads.el \
   --eval '(bench-run "regex")'

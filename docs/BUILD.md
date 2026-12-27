@@ -13,7 +13,7 @@ the canonical host name, and has branches only for `i[3456]86-*-*` and
 configure: error: Emacs does not support 'aarch64-w64-mingw32' systems.
 ```
 
-MSYS2 builds Emacs for clangarm64 and publishes the fix as four small files,
+MSYS2 builds Emacs for clangarm64 and publishes the fix as five small files,
 which this repository applies unmodified -- see
 [patches/README.md](../patches/README.md) for what each one changes.
 
@@ -22,7 +22,7 @@ which this repository applies unmodified -- see
 Use an **MSYS2 CLANGARM64** shell:
 
 ```
-C:\msys2\msys2_shell.cmd -defterm -here -no-start -clangarm64
+C:\msys64\msys2_shell.cmd -defterm -here -no-start -clangarm64
 ```
 
 The toolchain must be clang targeting `aarch64-w64-windows-gnu`:
@@ -39,7 +39,7 @@ in the [README](../README.md#build-it-yourself). Two things trip people up:
   package called `tree-sitter` installs only the command-line tool, with no
   library, headers or `.pc` file. Without `libtree-sitter`, configure
   ends with "The following required libraries were not found: tree-sitter".
-* `mingw-w64-clang-aarch64-tools` provides the `objdump` that
+* `mingw-w64-clang-aarch64-llvm-tools` provides the `objdump` that
   `04-collect-dlls.sh` needs.
 
 ## 3. Build variants and flags
@@ -97,13 +97,13 @@ and diffing the generated `src/config.h` against an identical run without it.
 
 | Flag | Effect on this build |
 | --- | --- |
-| `--without-libsystemd`, `--without-gconf`, `--with/without-gsettings`, `--without-selinux`, `--without-libsmack`, `--without-gpm`, `--without-imagemagick`, `--without-xpm`, `--without-m17n-flt`, `--without-libotf`, `--without-xft`, `--without-xim`, `--without-xdbe`, `--without-xinput2`, `--with-libgmp`, `--without-kerberos` | **No effect at all** -- sixteen flags, all leaving config.h unchanged |
+| `--without-libsystemd`, `--without-gconf`, `--with/without-gsettings`, `--without-selinux`, `--without-libsmack`, `--without-gpm`, `--without-imagemagick`, `--without-m17n-flt`, `--without-libotf`, `--without-xft`, `--without-xim`, `--without-xdbe`, `--without-xinput2`, `--with-libgmp`, `--without-kerberos` | **No effect at all** -- fifteen flags, all leaving config.h unchanged |
 | `--without-included-regex` | Does change the build despite an identical feature summary: it drops gnulib's regex (the `rpl_*` redirections disappear) in favour of the system one. Not recommended |
 | `--without-sound` | Real: removes `HAVE_SOUND` and `HAVE_MMSYSTEM_H`; you lose the audible bell |
 | `--disable-acl` | Real: `USE_ACL` 1 to 0. The rationale is POSIX-centric; on Windows this discards native ACL handling |
 | `--disable-xattr` | No effect -- no extended attributes on this port |
 | `--disable-build-details` | Real but cosmetic: reproducible build, no hostname or git revision in the version string |
-| `--without-png/jpeg/gif/tiff/rsvg/webp/lcms2/sqlite3` | Each removes a real feature (eight flip to no) |
+| `--without-png/jpeg/gif/tiff/rsvg/webp/lcms2/sqlite3/xpm` | Each removes a real feature (nine flip to no) |
 | `--without-toolkit-scroll-bars` | Hard error: `Non-toolkit scroll bars are not implemented for w32 build` |
 
 Nothing from those lists is worth adopting: the useful ones
@@ -129,7 +129,7 @@ listed in `lisp/term/w32-nt.el` (`dynamic-library-alist`).
 `04-collect-dlls.sh` therefore bundles the transitive import closure of every
 shipped executable plus every `.dll` name in that alist, expanding `%d`
 placeholders into globs so it keeps working as library versions change. It finds
-57 libraries, about 51 MB.
+roughly 58 libraries, about 51 MB.
 
 **Do not gate that recursion on objdump's exit status.** For some DLLs objdump
 prints a complete import table and still exits non-zero; treating that as failure

@@ -13,8 +13,9 @@ Emacs upstream does not support `aarch64-w64-mingw32` out of the box: the
 configure: error: Emacs does not support 'aarch64-w64-mingw32' systems.
 ```
 
-The MSYS2 project carries the missing support as four small patches. This
-repository applies them, builds with the MSYS2 **CLANGARM64** toolchain, bundles
+The MSYS2 project carries the missing support as four small patches and an
+ARM64 manifest. This repository applies them, builds with the MSYS2
+**CLANGARM64** toolchain, bundles
 every runtime library Emacs needs, and packages the result as a portable zip and
 a per-user/per-machine installer.
 
@@ -52,7 +53,7 @@ From an **MSYS2 CLANGARM64** shell -- the Start Menu shortcut
 "MSYS2 CLANGARM64", or:
 
 ```
-C:\msys2\msys2_shell.cmd -defterm -here -no-start -clangarm64
+C:\msys64\msys2_shell.cmd -defterm -here -no-start -clangarm64
 ```
 
 install the toolchain and dependencies:
@@ -61,15 +62,16 @@ install the toolchain and dependencies:
 pacman -S --needed --noconfirm \
   mingw-w64-clang-aarch64-clang mingw-w64-clang-aarch64-autotools \
   mingw-w64-clang-aarch64-make mingw-w64-clang-aarch64-pkgconf \
-  mingw-w64-clang-aarch64-harfbuzz mingw-w64-clang-aarch64-gnutls \
-  mingw-w64-clang-aarch64-libtree-sitter mingw-w64-clang-aarch64-libxml2 \
-  mingw-w64-clang-aarch64-zlib mingw-w64-clang-aarch64-freetype \
-  mingw-w64-clang-aarch64-librsvg mingw-w64-clang-aarch64-libwebp \
-  mingw-w64-clang-aarch64-sqlite3 mingw-w64-clang-aarch64-lcms2 \
-  mingw-w64-clang-aarch64-giflib mingw-w64-clang-aarch64-libjpeg-turbo \
-  mingw-w64-clang-aarch64-libpng mingw-w64-clang-aarch64-libtiff \
-  mingw-w64-clang-aarch64-git mingw-w64-clang-aarch64-tools \\
-  patch autoconf automake libtool texinfo
+  mingw-w64-clang-aarch64-llvm-tools mingw-w64-clang-aarch64-harfbuzz \
+  mingw-w64-clang-aarch64-gnutls mingw-w64-clang-aarch64-libtree-sitter \
+  mingw-w64-clang-aarch64-libxml2 mingw-w64-clang-aarch64-zlib \
+  mingw-w64-clang-aarch64-freetype mingw-w64-clang-aarch64-librsvg \
+  mingw-w64-clang-aarch64-libwebp mingw-w64-clang-aarch64-sqlite \
+  mingw-w64-clang-aarch64-lcms2 mingw-w64-clang-aarch64-giflib \
+  mingw-w64-clang-aarch64-libjpeg-turbo mingw-w64-clang-aarch64-libpng \
+  mingw-w64-clang-aarch64-libtiff mingw-w64-clang-aarch64-xpm-nox \
+  mingw-w64-clang-aarch64-git \
+  patch autoconf automake libtool diffutils texinfo
 ```
 
 then build everything:
@@ -107,7 +109,7 @@ push a `v*` tag.
 
 ```
 scripts/        the build pipeline (see below)
-patches/        the four MSYS2 ARM64 patches + SHA256SUMS + provenance
+patches/        the five MSYS2 ARM64 files + SHA256SUMS + provenance
 installer/      Inno Setup script template
 bench/          benchmark workloads and driver
 docs/           BUILD.md, BENCHMARKS.md
@@ -130,7 +132,7 @@ dist/           (generated) zips and installers
 
 * The Emacs source is pinned to the `emacs-31.1` release tag, with an
   optional `EMACS_COMMIT` pin.
-* The four patches are pinned by SHA-256 and verified before use; see
+* The five MSYS2 files are pinned by SHA-256 and verified before use; see
   [patches/README.md](patches/README.md).
 * The compiler and linker flags are fixed in [scripts/config.sh](scripts/config.sh)
   and recorded in each artifact's `SOURCE-CODE.txt`.
@@ -147,20 +149,20 @@ discrepancy can be explained.
   clangarm64 toolchain (MSYS2 disables native compilation for all CLANG*
   environments), so Lisp is byte-compiled only. This is the single biggest
   performance feature that cannot be enabled on this platform.
-* **XPM images** are unavailable (no `libXpm` in this toolchain). TIFF works
-  through the Windows GDI+ backend.
+* **TIFF images** work through the Windows GDI+ backend (MSYS2 ships
+  `libtiff-6`, while Emacs 31.1 probes `libtiff-5`).
 * **Unsigned binaries.** Expect SmartScreen warnings; signing needs a
   code-signing certificate.
 * No D-Bus, GSettings, SELinux, inotify and similar Unix-only integration --
   Emacs's configure already disables them on Windows, and the guide-style flags
-  for them do nothing here (see [docs/BUILD.md](docs/BUILD.md) section 7.6).
+  for them do nothing here (see [docs/BUILD.md](docs/BUILD.md) section 5).
 
 ## Licence and attribution
 
 GNU Emacs is free software under the **GNU General Public License version 3 or
 later**. The binaries here are built from the
 [official Emacs 31.1 release](https://ftp.gnu.org/gnu/emacs/emacs-31.1.tar.xz)
-with the four MSYS2 patches applied; each artifact ships a `COPYING` and a
+with the five MSYS2 files applied; each artifact ships a `COPYING` and a
 `SOURCE-CODE.txt` that spells out exactly which sources it corresponds to.
 The patches themselves come from
 [msys2/MINGW-packages](https://github.com/msys2/MINGW-packages/tree/master/mingw-w64-emacs)

@@ -12,13 +12,13 @@
 ;;
 ;; C-core workloads (regex base64 json sort gc strings replace hash read coding)
 ;; spend their time inside C: the regex engine, the base64 and JSON coders,
-;; qsort, the allocator and garbage collector, the string primitives, the GMP
+;; qsort, the allocator and garbage collector, the string primitives, the
 ;; hash tables, the Lisp reader and the coding-system converters. Those are what a C compiler
 ;; can improve.
 ;;
-;; Lisp workloads (lisp-fib lisp-loop) spend their time in the byte-code
-;; interpreter, which is fixed machine code already in the binary: changing the C
-;; compiler does not change its speed. They are the control group.
+;; Lisp workloads (lisp-fib lisp-loop) run inside the byte-code interpreter
+;; (`exec_byte_code' in bytecode.c), which is itself compiled C code, so C
+;; compiler flags can still move them slightly (see docs/BENCHMARKS.md).
 
 (defun bench--regex ()          ; regex engine (regexp.c)
   (dotimes (_ 800000)
